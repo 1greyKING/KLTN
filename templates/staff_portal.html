@@ -1,0 +1,580 @@
+{% extends "base.html" %}
+
+{% block title %}Cổng Kỹ Thuật Viên & Quản Lý Ticket - Điện Máy Xanh{% endblock %}
+
+{% block content %}
+<!-- Staff Header Banner -->
+<div class="bg-gradient-to-r from-slate-800 via-blue-900 to-indigo-900 rounded-2xl p-6 mb-8 text-white shadow-md flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+        <div class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-900 mb-2">
+            🛠️ Cổng Kỹ Thuật Viên & Thẩm Định Ticket
+        </div>
+        <h1 class="text-2xl font-black">Hệ Thống Hỗ Trợ Kỹ Thuật & Điều Phối Bảo Hành</h1>
+        <p class="text-sm text-slate-300 mt-1">Tra cứu quy trình chuẩn kỹ thuật hãng kèm số trang PDF & cập nhật hồ sơ tiếp nhận bảo hành.</p>
+    </div>
+    <div class="text-right">
+        <span class="text-xs text-slate-400 block">Đang đăng nhập với vai trò:</span>
+        <span class="text-sm font-bold text-amber-300">{{ user.full_name }} ({{ user.role.upper() }})</span>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- LEFT: Technical RAG Search (5 cols) -->
+    <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 flex flex-col h-[680px] transition-colors duration-200">
+            <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-700/60">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 flex items-center justify-center text-xl shrink-0">
+                        🔍
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-slate-800 dark:text-white text-base">Tra Cứu Sổ Tay Kỹ Thuật</h2>
+                        <p class="text-xs text-slate-400 dark:text-slate-400">Trích dẫn trang PDF & linh kiện thay thế</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button onclick="clearStaffChat()" title="Làm mới khung chat" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-500 dark:text-slate-300 text-xs font-bold transition">
+                        🗑️
+                    </button>
+                    <!-- Nút Nạp thêm Sổ tay PDF -->
+                    <input type="file" id="staff-pdf-input" accept=".pdf,.md,.txt" class="hidden" onchange="uploadStaffManual(this)">
+                    <button type="button" id="btn-upload-manual" onclick="document.getElementById('staff-pdf-input').click()"
+                        class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1 whitespace-nowrap">
+                        <span>📥</span> <span class="hidden sm:inline">Nạp Sổ tay</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat messages box -->
+            <div id="staff-chat-box" class="flex-grow overflow-y-auto my-4 space-y-3.5 pr-1 text-sm custom-scrollbar">
+                <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200 text-xs chat-bubble-ai animate-fade-in-up">
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-bold text-blue-700 dark:text-blue-400">🛠️ RAG Technical Engine</p>
+                        <span class="text-[10px] text-slate-400">Sẵn sàng</span>
+                    </div>
+                    <p>Nhập mã lỗi hoặc sơ đồ mạch để tra cứu quy chuẩn kỹ thuật (Ví dụ: <i>"Lỗi 6-blink tivi Sony"</i>, <i>"Lỗi PE máy giặt LG"</i>, <i>"Máy rửa bát Bosch E15"</i>, <i>"Điều hòa Daikin lỗi U4"</i>)...</p>
+                </div>
+            </div>
+
+            <!-- Chat input form -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-700/60">
+                <div class="flex gap-2">
+                    <input type="text" id="staff-input" placeholder="Nhập mã lỗi, sơ đồ hoặc chính sách hãng..."
+                        class="flex-grow px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-blue-600 text-sm outline-none transition"
+                        maxlength="500">
+                    <button onclick="sendStaffChat()" id="btn-staff-search"
+                        class="px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-sm font-bold shadow transition disabled:opacity-50">
+                        Tra cứu
+                    </button>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mt-2.5 text-[11px] text-slate-400 items-center">
+                    <span class="font-semibold text-slate-500 dark:text-slate-300">Gợi ý nhanh:</span>
+                    <button onclick="quickStaffPrompt('Tivi Sony nháy đèn 6-blink')" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-md transition">Sony 6-blink</button>
+                    <button onclick="quickStaffPrompt('Lỗi PE máy giặt LG phao áp lực')" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-md transition">LG lỗi PE</button>
+                    <button onclick="quickStaffPrompt('Máy rửa bát Bosch báo lỗi E15')" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-md transition">Bosch E15</button>
+                    <button onclick="quickStaffPrompt('Điều kiện từ chối bảo hành đổi trả')" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-md transition">Từ chối bảo hành</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Ticket Management Table (7 cols) -->
+    <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 flex flex-col h-[680px] transition-colors duration-200">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+                        📋
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-slate-800 dark:text-white text-base">Hồ Sơ Yêu Cầu Bảo Hành</h2>
+                        <p class="text-xs text-slate-400 dark:text-slate-400">Thẩm định & cập nhật tiến độ xử lý cho khách hàng</p>
+                    </div>
+                </div>
+
+                <!-- Status Filter & Refresh -->
+                <div class="flex items-center gap-2">
+                    <select id="ticket-filter" onchange="applyTicketFilters()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="ALL">Tất cả trạng thái</option>
+                        <option value="Pending">Chờ thẩm định</option>
+                        <option value="In Progress">Đang xử lý</option>
+                        <option value="Approved">Đã phê duyệt</option>
+                        <option value="Rejected">Đã từ chối</option>
+                    </select>
+                    <button onclick="loadAllTickets()" class="p-2 text-slate-500 dark:text-slate-300 hover:text-blue-600 rounded-lg border border-slate-200 dark:border-slate-600 transition" title="Làm mới">
+                        🔄
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Ticket Status Counters -->
+            <div class="grid grid-cols-4 gap-2 py-3 border-b border-slate-100 dark:border-slate-700/60 text-center">
+                <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50">
+                    <div class="text-[10px] font-bold uppercase text-amber-800 dark:text-amber-400">Chờ duyệt</div>
+                    <div id="badge-count-pending" class="text-base font-black text-amber-700 dark:text-amber-300">0</div>
+                </div>
+                <div class="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50">
+                    <div class="text-[10px] font-bold uppercase text-blue-800 dark:text-blue-400">Đang xử lý</div>
+                    <div id="badge-count-progress" class="text-base font-black text-blue-700 dark:text-blue-300">0</div>
+                </div>
+                <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50">
+                    <div class="text-[10px] font-bold uppercase text-emerald-800 dark:text-emerald-400">Đã duyệt</div>
+                    <div id="badge-count-approved" class="text-base font-black text-emerald-700 dark:text-emerald-300">0</div>
+                </div>
+                <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50">
+                    <div class="text-[10px] font-bold uppercase text-rose-800 dark:text-rose-400">Từ chối</div>
+                    <div id="badge-count-rejected" class="text-base font-black text-rose-700 dark:text-rose-300">0</div>
+                </div>
+            </div>
+
+            <!-- Realtime Search Filter Input -->
+            <div class="pt-2">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">🔎</span>
+                    <input type="text" id="ticket-search" oninput="applyTicketFilters()" placeholder="Tìm nhanh theo mã TK, khách hàng, số điện thoại, thiết bị..."
+                        class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs outline-none focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+            </div>
+
+            <!-- Ticket List Table / Cards -->
+            <div id="staff-ticket-list" class="flex-grow overflow-y-auto my-3 space-y-3.5 pr-1 custom-scrollbar">
+                <p class="text-slate-400 text-center py-12">Đang tải danh sách hồ sơ...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Update Ticket -->
+<div id="update-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full mx-auto shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-700 animate-scale-in">
+        <div class="p-5 bg-gradient-to-r from-blue-700 to-indigo-800 text-white flex justify-between items-center">
+            <h3 class="font-extrabold text-base" id="modal-title">Cập Nhật Hồ Sơ Bảo Hành</h3>
+            <button onclick="closeModal()" class="text-white/80 hover:text-white font-bold text-lg">&times;</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <input type="hidden" id="modal-ticket-id">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Khách hàng & Thiết bị</label>
+                <div id="modal-ticket-info" class="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl text-xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600"></div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Trạng thái thẩm định</label>
+                <select id="modal-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100">
+                    <option value="Pending">Chờ thẩm định (Pending)</option>
+                    <option value="In Progress">Đang xử lý / Đang kiểm tra (In Progress)</option>
+                    <option value="Approved">Chấp thuận bảo hành / Đổi trả (Approved)</option>
+                    <option value="Rejected">Từ chối bảo hành (Rejected)</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Ghi chú phản hồi cho khách hàng</label>
+                <textarea id="modal-notes" rows="3" placeholder="Nhập hướng giải quyết hoặc thông tin hẹn kiểm tra tại nhà..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-xs outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+        </div>
+        <div class="p-4 bg-slate-50 dark:bg-slate-700/50 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-200 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-600 transition">Hủy</button>
+            <button onclick="submitTicketUpdate()" id="btn-save-modal" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow">Lưu Thay Đổi</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let ticketsCache = [];
+
+    function formatTime(d = new Date()) {
+        return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function quickStaffPrompt(text) {
+        document.getElementById('staff-input').value = text;
+        sendStaffChat();
+    }
+
+    function clearStaffChat() {
+        if (!confirm('Làm mới khung chat kỹ thuật?')) return;
+        const box = document.getElementById('staff-chat-box');
+        box.innerHTML = `
+            <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200 text-xs chat-bubble-ai animate-fade-in-up">
+                <div class="flex justify-between items-center mb-1">
+                    <p class="font-bold text-blue-700 dark:text-blue-400">🛠️ RAG Technical Engine</p>
+                    <span class="text-[10px] text-slate-400">${formatTime()}</span>
+                </div>
+                <p>Khung chat đã sẵn sàng. Nhập mã lỗi hoặc linh kiện cần tra cứu quy chuẩn kỹ thuật.</p>
+            </div>
+        `;
+        showToast('Đã làm mới khung tra cứu', 'info', 2000);
+    }
+
+    function copyStaffText(btn) {
+        const bubble = btn.closest('.chat-bubble-ai');
+        const text = bubble.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            btn.innerHTML = '✓ Đã chép';
+            setTimeout(() => { btn.innerHTML = '📋 Chép'; }, 2000);
+            showToast('Đã sao chép nội dung kỹ thuật', 'success', 2000);
+        });
+    }
+
+    // Send Staff Chat with ChatGPT-style Real-time Streaming (Role: staff)
+    async function sendStaffChat() {
+        const input = document.getElementById('staff-input');
+        const chatBox = document.getElementById('staff-chat-box');
+        const btn = document.getElementById('btn-staff-search');
+        const q = input.value.trim();
+        if (!q) return;
+
+        const timeNow = formatTime();
+        const userMsg = document.createElement('div');
+        userMsg.className = 'p-3 rounded-2xl bg-slate-800 dark:bg-slate-700 text-white text-xs max-w-[85%] ml-auto chat-bubble-user animate-fade-in-up';
+        userMsg.innerHTML = `
+            <div class="flex justify-between items-center mb-0.5">
+                <span class="font-bold text-slate-300 text-[10px]">Truy vấn KTV</span>
+                <span class="text-[10px] text-slate-400 ml-2">${timeNow}</span>
+            </div>
+            <p class="leading-relaxed">${escapeHtml(q)}</p>
+        `;
+        chatBox.appendChild(userMsg);
+        input.value = '';
+
+        btn.disabled = true;
+
+        // Create AI message container with live typing cursor
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 text-xs chat-bubble-ai space-y-2 animate-fade-in-up';
+        aiMsg.innerHTML = `
+            <div class="font-bold text-blue-900 dark:text-blue-300 flex justify-between items-center pb-1 border-b border-slate-200/60 dark:border-slate-600/60">
+                <span class="flex items-center gap-1">⚡ KẾT QUẢ RAG EXPERT</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] text-slate-400 stream-latency">Đang phân tích...</span>
+                    <button type="button" onclick="copyStaffText(this)" class="px-2 py-0.5 bg-white dark:bg-slate-600 text-slate-600 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-500 rounded text-[10px] font-bold transition">
+                        📋 Chép
+                    </button>
+                </div>
+            </div>
+            <div class="stream-loader py-1 flex items-center gap-1 text-slate-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce [animation-delay:0.2s]"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce [animation-delay:0.4s]"></span>
+                <span class="text-[11px] ml-1 text-slate-400">Đang tra cứu cơ sở dữ liệu kỹ thuật...</span>
+            </div>
+            <div class="leading-relaxed hidden stream-content-wrapper"><span class="stream-content"></span><span class="typing-cursor"></span></div>
+            <div class="stream-spare-parts"></div>
+            <div class="stream-citations"></div>
+        `;
+        chatBox.appendChild(aiMsg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        const loaderEl = aiMsg.querySelector('.stream-loader');
+        const contentWrap = aiMsg.querySelector('.stream-content-wrapper');
+        const contentEl = aiMsg.querySelector('.stream-content');
+        const cursorEl = aiMsg.querySelector('.typing-cursor');
+        const citationsEl = aiMsg.querySelector('.stream-citations');
+        const sparePartsEl = aiMsg.querySelector('.stream-spare-parts');
+        const latencyEl = aiMsg.querySelector('.stream-latency');
+
+        try {
+            const formData = new FormData();
+            formData.append('question', q);
+            formData.append('role', 'staff');
+
+            const res = await fetch('/api/chat/stream', { method: 'POST', body: formData });
+            if (!res.ok) throw new Error('Không thể kết nối đến máy chủ RAG Stream');
+
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+            let receivedFirst = false;
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n\n');
+                buffer = lines.pop();
+
+                for (const line of lines) {
+                    if (line.startsWith('data: ')) {
+                        try {
+                            const data = JSON.parse(line.slice(6));
+                            if (data.token) {
+                                if (!receivedFirst) {
+                                    receivedFirst = true;
+                                    if (loaderEl) loaderEl.remove();
+                                    contentWrap.classList.remove('hidden');
+                                }
+                                contentEl.innerHTML += data.token;
+                                chatBox.scrollTop = chatBox.scrollHeight;
+                            } else if (data.done) {
+                                if (loaderEl && loaderEl.parentNode) loaderEl.remove();
+                                contentWrap.classList.remove('hidden');
+                                if (cursorEl) cursorEl.remove();
+                                latencyEl.innerText = `⏱️ ${data.latency_seconds}s • ${data.model_used || 'Hybrid'}`;
+
+                                if (data.citations && data.citations.length > 0) {
+                                    citationsEl.innerHTML = data.citations.map(c => `
+                                        <div class="mt-2 p-2 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-300 text-[11px]">
+                                            📌 <b>Tài liệu:</b> ${escapeHtml(c.document)} - <b>Trang ${c.page}</b>
+                                            ${c.snippet ? `<div class="italic text-[10px] text-amber-700 dark:text-amber-400 mt-0.5 font-mono">"${escapeHtml(c.snippet)}"</div>` : ''}
+                                        </div>
+                                    `).join('');
+                                }
+                                chatBox.scrollTop = chatBox.scrollHeight;
+                            }
+                        } catch (e) {
+                            console.error('SSE JSON error', e);
+                        }
+                    }
+                }
+            }
+
+        } catch (err) {
+            if (loaderEl && loaderEl.parentNode) loaderEl.remove();
+            contentWrap.classList.remove('hidden');
+            if (cursorEl) cursorEl.remove();
+            contentEl.innerHTML += `<div class="text-xs text-red-500 dark:text-red-400 mt-1">⚠️ Lỗi: ${escapeHtml(err.message)}</div>`;
+        } finally {
+            if (cursorEl && cursorEl.parentNode) cursorEl.remove();
+            btn.disabled = false;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    }
+
+    // Upload Manual PDF/MD
+    async function uploadStaffManual(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        const btn = document.getElementById('btn-upload-manual');
+        const chatBox = document.getElementById('staff-chat-box');
+        const originalText = btn.innerHTML;
+
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Đang nạp...';
+
+        const loadingNotice = document.createElement('div');
+        loadingNotice.className = 'p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 text-xs animate-fade-in-up';
+        loadingNotice.innerHTML = `⏳ Đang đọc và tạo Vector Embedding cho tài liệu <b>${escapeHtml(file.name)}</b>...`;
+        chatBox.appendChild(loadingNotice);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const res = await fetch('/api/rag/upload-doc', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Lỗi nạp tài liệu');
+
+            loadingNotice.className = 'p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-300 text-xs shadow-sm';
+            loadingNotice.innerHTML = `
+                <p class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">✅ Đã đánh chỉ mục thành công ${data.total_chunks} chunks!</p>
+                <p>Tài liệu <b>${escapeHtml(file.name)}</b> đã sẵn sàng trong Vector Store. Bạn có thể đặt câu hỏi tra cứu ngay bây giờ.</p>
+            `;
+            showToast(`Đã nạp ${data.total_chunks} chunks từ ${file.name}`, 'success');
+        } catch (err) {
+            loadingNotice.className = 'p-3 rounded-2xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-xs';
+            loadingNotice.innerHTML = `❌ Lỗi nạp file: ${escapeHtml(err.message)}`;
+            showToast(err.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    }
+    
+    // Load Tickets & Calculate Badge Counts
+    async function loadAllTickets() {
+        const container = document.getElementById('staff-ticket-list');
+        try {
+            const res = await fetch('/api/warranty/tickets');
+            if (!res.ok) throw new Error('Không thể tải tickets');
+            const data = await res.json();
+            ticketsCache = data.tickets || [];
+
+            // Cập nhật số liệu thống kê nhanh trên badge
+            let pendingCount = 0, progressCount = 0, approvedCount = 0, rejectedCount = 0;
+            ticketsCache.forEach(t => {
+                if (t.status === 'Pending') pendingCount++;
+                else if (t.status === 'In Progress') progressCount++;
+                else if (t.status === 'Approved') approvedCount++;
+                else if (t.status === 'Rejected') rejectedCount++;
+            });
+
+            document.getElementById('badge-count-pending').innerText = pendingCount;
+            document.getElementById('badge-count-progress').innerText = progressCount;
+            document.getElementById('badge-count-approved').innerText = approvedCount;
+            document.getElementById('badge-count-rejected').innerText = rejectedCount;
+
+            applyTicketFilters();
+        } catch (e) {
+            container.innerHTML = '<p class="text-red-500 text-center py-12">Lỗi tải dữ liệu ticket: ' + escapeHtml(e.message) + '</p>';
+        }
+    }
+
+    // Apply both Status Dropdown and Live Search Input
+    function applyTicketFilters() {
+        const container = document.getElementById('staff-ticket-list');
+        const filterVal = document.getElementById('ticket-filter').value;
+        const searchKeyword = (document.getElementById('ticket-search').value || '').trim().toLowerCase();
+
+        container.innerHTML = '';
+        const filtered = ticketsCache.filter(t => {
+            const matchesStatus = (filterVal === 'ALL' || t.status === filterVal);
+            if (!matchesStatus) return false;
+
+            if (!searchKeyword) return true;
+            const fullText = `${t.id} ${t.customer_name} ${t.phone} ${t.device} ${t.error_desc} ${t.staff_notes || ''}`.toLowerCase();
+            return fullText.includes(searchKeyword);
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<p class="text-slate-400 text-center py-12">Không tìm thấy hồ sơ nào khớp với bộ lọc.</p>';
+            return;
+        }
+
+        filtered.forEach(t => {
+            let badge = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/60 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800';
+            let sttLabel = 'Chờ thẩm định';
+            if (t.status === 'Approved') { badge = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'; sttLabel = 'Đã phê duyệt'; }
+            else if (t.status === 'In Progress') { badge = 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800'; sttLabel = 'Đang xử lý'; }
+            else if (t.status === 'Rejected') { badge = 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300 border-red-200 dark:border-red-800'; sttLabel = 'Từ chối'; }
+
+            const card = document.createElement('div');
+            card.className = 'p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700/50 hover:border-blue-400 dark:hover:border-blue-500 transition shadow-sm space-y-2';
+            card.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="font-black text-blue-700 dark:text-blue-400 text-sm font-mono">${escapeHtml(t.id)}</span>
+                        <span class="font-bold text-slate-800 dark:text-slate-100 text-sm ml-2">${escapeHtml(t.customer_name)}</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400 ml-1">(${escapeHtml(t.phone)})</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badge}">${sttLabel}</span>
+                </div>
+
+                <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">📦 ${escapeHtml(t.device)}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 p-2.5 rounded-lg border border-slate-100 dark:border-slate-700">
+                    <b>Sự cố báo lỗi:</b> ${escapeHtml(t.error_desc)}
+                </div>
+
+                ${t.image_url ? `
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="openLightbox('${t.image_url}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition shadow-sm">
+                        <span>📷</span> Xem ảnh khách chụp sự cố
+                    </button>
+                </div>` : ''}
+
+                ${t.staff_notes ? `
+                <div class="text-xs text-blue-900 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/50 p-2.5 rounded-lg border border-blue-100 dark:border-blue-800">
+                    <b>Ghi chú KTV:</b> ${escapeHtml(t.staff_notes)}
+                </div>` : ''}
+
+                <div class="flex justify-between items-center pt-2 text-xs border-t border-slate-100 dark:border-slate-700">
+                    <span class="text-[11px] text-slate-400">Ngày tạo: ${escapeHtml(t.created_at)}</span>
+                    <button onclick="openModal('${t.id}')"
+                        class="px-3 py-1 bg-slate-800 dark:bg-blue-600 hover:bg-blue-600 text-white rounded-lg font-bold text-xs transition shadow-sm">
+                        ⚙️ Cập nhật tiến độ
+                    </button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // Modal logic
+    function openModal(ticketId) {
+        const ticket = ticketsCache.find(t => t.id === ticketId);
+        if (!ticket) return;
+
+        document.getElementById('modal-ticket-id').value = ticket.id;
+        document.getElementById('modal-title').innerText = `Cập Nhật Hồ Sơ ${ticket.id}`;
+        
+        let imageSnippet = '';
+        if (ticket.image_url) {
+            imageSnippet = `
+                <div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-600">
+                    <p class="font-bold text-slate-700 dark:text-slate-300 mb-1">Ảnh thực tế đính kèm:</p>
+                    <img src="${escapeHtml(ticket.image_url)}" alt="Ảnh sự cố" onclick="openLightbox('${ticket.image_url}')"
+                        class="w-32 h-24 object-cover rounded-xl border border-slate-300 dark:border-slate-600 shadow cursor-pointer hover:opacity-90 transition"
+                        title="Bấm để xem ảnh phóng to">
+                </div>
+            `;
+        }
+
+        document.getElementById('modal-ticket-info').innerHTML = `
+            <b>Khách hàng:</b> ${escapeHtml(ticket.customer_name)} (${escapeHtml(ticket.phone)})<br>
+            <b>Thiết bị:</b> ${escapeHtml(ticket.device)}<br>
+            <b>Mô tả:</b> ${escapeHtml(ticket.error_desc)}
+            ${imageSnippet}
+        `;
+        document.getElementById('modal-status').value = ticket.status;
+        document.getElementById('modal-notes').value = ticket.staff_notes || '';
+        document.getElementById('update-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('update-modal').classList.add('hidden');
+    }
+
+    function openLightbox(src) {
+        document.getElementById('staff-lightbox-img').src = src;
+        document.getElementById('staff-lightbox-modal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+        document.getElementById('staff-lightbox-modal').classList.add('hidden');
+        document.getElementById('staff-lightbox-img').src = '';
+    }
+
+    async function submitTicketUpdate() {
+        const btn = document.getElementById('btn-save-modal');
+        const ticketId = document.getElementById('modal-ticket-id').value;
+        const status = document.getElementById('modal-status').value;
+        const notes = document.getElementById('modal-notes').value;
+
+        btn.disabled = true;
+        btn.textContent = 'Đang lưu...';
+
+        try {
+            const formData = new FormData();
+            formData.append('ticket_id', ticketId);
+            formData.append('status', status);
+            formData.append('notes', notes);
+
+            const res = await fetch('/api/warranty/update-status', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Lỗi cập nhật');
+
+            closeModal();
+            loadAllTickets();
+            showToast(`Đã cập nhật trạng thái hồ sơ ${ticketId}`, 'success');
+        } catch (e) {
+            alert('Lỗi: ' + e.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Lưu Thay Đổi';
+        }
+    }
+
+    document.getElementById('staff-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendStaffChat(); }
+    });
+
+    loadAllTickets();
+</script>
+
+<!-- Global Image Lightbox Modal for Staff -->
+<div id="staff-lightbox-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4" onclick="closeLightbox()">
+    <div class="relative max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+        <img id="staff-lightbox-img" src="" alt="Ảnh chi tiết sự cố" class="max-h-[85vh] max-w-full rounded-2xl shadow-2xl border-2 border-white/20 object-contain bg-black/30">
+        <button onclick="closeLightbox()" class="absolute -top-3 -right-3 bg-white text-slate-800 rounded-full w-8 h-8 font-black flex items-center justify-center shadow-lg hover:bg-red-500 hover:text-white transition">
+            &times;
+        </button>
+    </div>
+</div>
+{% endblock %}

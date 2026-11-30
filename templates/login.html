@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập - Hệ thống RAG DSS Điện Máy Xanh{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-8 animate-fade-in-up">
+    <!-- Login Card -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden transition-colors duration-200">
+        <!-- Card Header -->
+        <div class="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 p-6 text-white text-center">
+            <div class="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-3 backdrop-blur-sm">
+                <span class="text-3xl">🔐</span>
+            </div>
+            <h2 class="text-2xl font-black tracking-tight">ĐĂNG NHẬP HỆ THỐNG</h2>
+            <p class="text-xs text-blue-100 mt-1">Cổng dịch vụ kỹ thuật & Quản lý bảo hành thông minh</p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+            <!-- Error message if any -->
+            {% if error %}
+            <div class="mb-5 p-3.5 bg-red-50 dark:bg-red-950/50 border-l-4 border-red-500 rounded-r-lg text-sm text-red-700 dark:text-red-300 flex items-center">
+                <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <!-- Login Form -->
+            <form method="POST" action="/login" class="space-y-4">
+                <div>
+                    <label for="username" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Tên đăng nhập</label>
+                    <input type="text" id="username" name="username" required autofocus
+                        placeholder="Nhập username..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 text-sm transition outline-none">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Mật khẩu</label>
+                    <div class="relative">
+                        <input type="password" id="password" name="password" required
+                            placeholder="Nhập mật khẩu..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 text-sm transition outline-none pr-10">
+                        <button type="button" onclick="togglePasswordVisibility('password', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm tracking-wide shadow-md hover:shadow-lg transition-all duration-200 mt-2">
+                    Đăng Nhập Ngay ➔
+                </button>
+            </form>
+
+            <!-- Separator -->
+            <div class="relative my-6">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-700"></div></div>
+                <div class="relative flex justify-center text-xs uppercase"><span class="bg-white dark:bg-slate-800 px-2 text-slate-400 font-bold">Tài khoản demo sẵn sàng</span></div>
+            </div>
+
+            <!-- Quick Login Hints for Testing & Evaluation -->
+            <div class="space-y-2">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 text-center mb-1">Bấm nút để tự động điền thông tin trải nghiệm các vai trò:</div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="fillCreds('admin', 'admin123')"
+                        class="p-2 border border-purple-200 dark:border-purple-800/60 rounded-xl bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/40 text-purple-900 dark:text-purple-300 text-xs font-bold text-center transition">
+                        👑 Quản lý<br><span class="text-[10px] text-purple-600 dark:text-purple-400 font-normal">admin</span>
+                    </button>
+                    <button type="button" onclick="fillCreds('staff_minh', 'staff123')"
+                        class="p-2 border border-amber-200 dark:border-amber-800/60 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-900 dark:text-amber-300 text-xs font-bold text-center transition">
+                        🛠️ Kỹ thuật<br><span class="text-[10px] text-amber-600 dark:text-amber-400 font-normal">staff_minh</span>
+                    </button>
+                    <button type="button" onclick="fillCreds('khachhang', '123456')"
+                        class="p-2 border border-blue-200 dark:border-blue-800/60 rounded-xl bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-blue-900 dark:text-blue-300 text-xs font-bold text-center transition">
+                        👤 Khách hàng<br><span class="text-[10px] text-blue-600 dark:text-blue-400 font-normal">khachhang</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Register Link -->
+            <div class="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                Chưa có tài khoản?
+                <a href="/register" class="text-blue-600 dark:text-blue-400 font-bold hover:underline">Đăng ký tài khoản mới</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function fillCreds(u, p) {
+        document.getElementById('username').value = u;
+        document.getElementById('password').value = p;
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.innerText = '🙈';
+        } else {
+            input.type = 'password';
+            btn.innerText = '👁️';
+        }
+    }
+</script>
+{% endblock %}

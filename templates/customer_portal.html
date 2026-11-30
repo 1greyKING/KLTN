@@ -1,0 +1,580 @@
+{% extends "base.html" %}
+
+{% block title %}Cổng Khách Hàng - Tra Cứu Sự Cố & Bảo Hành Online{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 rounded-2xl p-6 mb-8 text-white shadow-md flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+        <div class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-white/20 text-white backdrop-blur-sm mb-2">
+            ✨ Cổng Dịch Vụ Khách Hàng Điện Máy Xanh
+        </div>
+        <h1 class="text-2xl font-black">Xin chào, {{ user.full_name }}! 👋</h1>
+        <p class="text-sm text-blue-100 mt-1">Trợ lý AI sẵn sàng hỗ trợ bạn tự khắc phục sự cố thiết bị tại nhà hoặc tiếp nhận bảo hành 24/7.</p>
+    </div>
+    <div class="flex items-center gap-3">
+        <a href="#chat-section" class="px-4 py-2 bg-white text-blue-700 rounded-xl text-xs font-bold shadow hover:bg-blue-50 transition">
+            💬 Hỏi Trợ Lý AI
+        </a>
+        <a href="#warranty-section" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-xl text-xs font-bold shadow transition">
+            📋 Gửi Bảo Hành
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- LEFT COLUMN: RAG Chat Assistant (7 cols) -->
+    <div id="chat-section" class="lg:col-span-7 space-y-6">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 flex flex-col h-[620px] transition-colors duration-200">
+            <div class="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-slate-700/60">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shrink-0">
+                        🤖
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-slate-800 dark:text-white text-base">Trợ Lý Kỹ Thuật AI Thông Minh</h2>
+                        <p class="text-xs text-slate-400 dark:text-slate-400">Tự chẩn đoán mã lỗi máy giặt, tivi, tủ lạnh, máy rửa bát...</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-1.5">
+                    <button onclick="openChatHistoryModal()" title="Xem lịch sử trò chuyện"
+                        class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1">
+                        <span>📜</span><span class="hidden sm:inline">Lịch sử</span>
+                    </button>
+                    <button onclick="clearChatBox()" title="Xóa toàn bộ cuộc trò chuyện"
+                        class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-500 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400 text-xs font-bold transition flex items-center gap-1">
+                        <span>🗑️</span><span class="hidden sm:inline">Xóa</span>
+                    </button>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span> Sẵn sàng
+                    </span>
+                </div>
+            </div>
+
+            <!-- Chat messages box -->
+            <div id="chat-box" class="flex-grow overflow-y-auto my-4 space-y-3.5 pr-1 text-sm custom-scrollbar">
+                <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200 text-sm max-w-[85%] chat-bubble-ai animate-fade-in-up">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold text-blue-600 dark:text-blue-400 text-xs">🤖 DMX Support Bot</span>
+                        <span class="text-[10px] text-slate-400">Vừa xong</span>
+                    </div>
+                    <p>Chào <b>{{ user.full_name }}</b>! Thiết bị điện máy của bạn đang gặp vấn đề gì? Hãy nhập mã lỗi hoặc tình trạng hư hỏng (Ví dụ: <i>"Máy giặt LG báo lỗi UE"</i>, <i>"Tivi Sony nháy đèn đỏ 6 lần"</i>, <i>"Máy rửa bát Bosch lỗi E15"</i>, <i>"Chính sách đổi trả 1 đổi 1"</i>...)</p>
+                </div>
+            </div>
+
+            <!-- Chat input form -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-700/60">
+                <div class="flex gap-2">
+                    <input type="text" id="chat-input" placeholder="Nhập câu hỏi mã lỗi hoặc sự cố..."
+                        class="flex-grow px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 text-sm outline-none transition"
+                        maxlength="500">
+                    <button onclick="sendChatMessage()" id="btn-send-chat"
+                        class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow transition flex items-center gap-1.5 disabled:opacity-50">
+                        <span>Gửi</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mt-2.5 text-[11px] text-slate-400 dark:text-slate-400 items-center">
+                    <span class="font-semibold text-slate-500 dark:text-slate-300">Gợi ý nhanh:</span>
+                    <button onclick="quickPrompt('Máy giặt LG báo lỗi UE xử lý thế nào?')" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-md transition">Lỗi UE máy giặt LG</button>
+                    <button onclick="quickPrompt('Tivi Sony nháy đèn 6 lần')" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-md transition">Tivi Sony nháy 6 đèn</button>
+                    <button onclick="quickPrompt('Máy rửa bát Bosch báo lỗi E15')" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-md transition">Bosch E15 chống tràn</button>
+                    <button onclick="quickPrompt('Điều hòa Daikin báo lỗi U4')" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-md transition">Daikin lỗi U4</button>
+                    <button onclick="quickPrompt('Chính sách bảo hành đổi trả 1 đổi 1')" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-md transition">Chính sách 1 đổi 1</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Warranty Form & My Tickets (5 cols) -->
+    <div class="lg:col-span-5 space-y-6">
+        <!-- Warranty Submit Form -->
+        <div id="warranty-section" class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 transition-colors duration-200">
+            <div class="flex items-center space-x-3 pb-4 border-b border-slate-100 dark:border-slate-700/60 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 flex items-center justify-center text-xl shrink-0">
+                    📝
+                </div>
+                <div>
+                    <h2 class="font-extrabold text-slate-800 dark:text-white text-base">Gửi Yêu Cầu Bảo Hành Online</h2>
+                    <p class="text-xs text-slate-400 dark:text-slate-400">Tiếp nhận tận nhà miễn phí sản phẩm cồng kềnh</p>
+                </div>
+            </div>
+
+            <form id="warranty-form" onsubmit="handleWarrantySubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Họ và tên</label>
+                    <input type="text" id="cust-name" value="{{ user.full_name }}" required
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Số điện thoại liên hệ</label>
+                    <input type="tel" id="cust-phone" value="{{ user.phone or '' }}" required placeholder="0901234567"
+                        pattern="^(0|\+84)[0-9]{8,10}$"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Tên thiết bị & Dòng máy</label>
+                    <input type="text" id="cust-device" required placeholder="Ví dụ: Máy giặt LG Inverter 9kg FV1409S4W"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Mô tả sự cố chi tiết</label>
+                    <textarea id="cust-desc" required placeholder="Máy phát tiếng kêu lạ, không vắt hoặc báo mã lỗi..."
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm outline-none focus:ring-2 focus:ring-green-500 h-20 resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Ảnh chụp sự cố / Tem bảo hành (Khuyên dùng)</label>
+                    <div class="flex items-center gap-3">
+                        <label class="cursor-pointer flex items-center justify-center px-3.5 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 transition shadow-sm">
+                            <span class="mr-1.5">📷</span> Chọn ảnh đính kèm...
+                            <input type="file" id="cust-image" accept="image/*" class="hidden" onchange="previewSelectedImage(event)">
+                        </label>
+                        <span id="file-chosen-name" class="text-[11px] text-slate-400 truncate max-w-[150px]">Chưa chọn ảnh</span>
+                    </div>
+                    <!-- Image Preview Container -->
+                    <div id="image-preview-box" class="hidden mt-2.5 relative inline-block">
+                        <img id="image-preview-el" src="" alt="Xem trước ảnh" class="w-24 h-24 object-cover rounded-xl border border-slate-300 dark:border-slate-600 shadow-md">
+                        <button type="button" onclick="clearSelectedImage()" class="absolute -top-1.5 -right-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[11px] font-bold shadow transition">
+                            &times;
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-submit-ticket"
+                    class="w-full py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-sm shadow transition duration-150">
+                    Nộp Hồ Sơ Bảo Hành Ngay ➔
+                </button>
+            </form>
+
+            <div id="warranty-alert" class="hidden mt-3 p-3 rounded-xl text-xs font-medium"></div>
+        </div>
+
+        <!-- My Tickets List -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 transition-colors duration-200">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-700/60 mb-3">
+                <div class="flex items-center space-x-2">
+                    <span class="text-lg">📌</span>
+                    <h3 class="font-extrabold text-slate-800 dark:text-white text-sm">Hồ Sơ Bảo Hành Của Tôi</h3>
+                </div>
+                <button onclick="loadMyTickets()" class="text-xs text-blue-600 dark:text-blue-400 hover:underline font-bold flex items-center gap-1">
+                    🔄 Làm mới
+                </button>
+            </div>
+
+            <div id="my-tickets-container" class="space-y-2.5 max-h-64 overflow-y-auto custom-scrollbar text-xs">
+                <p class="text-slate-400 text-center py-6">Đang tải lịch sử ticket...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function formatTime(dateObj = new Date()) {
+        return dateObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Quick prompt helper
+    function quickPrompt(text) {
+        document.getElementById('chat-input').value = text;
+        sendChatMessage();
+    }
+
+    // Clear chat conversation
+    function clearChatBox() {
+        if (!confirm('Bạn có chắc muốn xóa nội dung cuộc trò chuyện hiện tại?')) return;
+        const chatBox = document.getElementById('chat-box');
+        chatBox.innerHTML = `
+            <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200 text-sm max-w-[85%] chat-bubble-ai animate-fade-in-up">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="font-bold text-blue-600 dark:text-blue-400 text-xs">🤖 DMX Support Bot</span>
+                    <span class="text-[10px] text-slate-400">${formatTime()}</span>
+                </div>
+                <p>Cuộc trò chuyện đã được làm mới. Hãy nhập mã lỗi hoặc tình trạng hư hỏng thiết bị để được hỗ trợ!</p>
+            </div>
+        `;
+        showToast('Đã làm mới khung trò chuyện', 'info', 2000);
+    }
+
+    // Copy text to clipboard
+    function copyChatText(btn) {
+        const bubble = btn.closest('.chat-bubble-ai');
+        const contentEl = bubble.querySelector('.stream-content') || bubble.querySelector('p');
+        const textToCopy = contentEl.innerText;
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            btn.innerHTML = '✓ Đã chép';
+            setTimeout(() => { btn.innerHTML = '📋 Chép'; }, 2000);
+            showToast('Đã sao chép nội dung hướng dẫn vào bộ nhớ tạm', 'success', 2500);
+        }).catch(() => {
+            showToast('Không thể sao chép văn bản', 'error');
+        });
+    }
+
+    // Send Feedback (Thumbs up / down)
+    async function submitFeedback(btn, question, rating) {
+        const parent = btn.parentElement;
+        const buttons = parent.querySelectorAll('button');
+        buttons.forEach(b => b.disabled = true);
+
+        try {
+            const formData = new FormData();
+            formData.append('question', question);
+            formData.append('rating', rating);
+
+            const res = await fetch('/api/chat/feedback', { method: 'POST', body: formData });
+            const data = await res.json();
+            
+            if (res.ok) {
+                parent.innerHTML = `<span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">✨ Đã ghi nhận phản hồi!</span>`;
+                showToast('Cảm ơn bạn đã đánh giá câu trả lời!', 'success', 2500);
+            } else {
+                buttons.forEach(b => b.disabled = false);
+            }
+        } catch (e) {
+            buttons.forEach(b => b.disabled = false);
+        }
+    }
+
+    // Send chat message with ChatGPT-style Real-time Streaming (Role: customer)
+    async function sendChatMessage() {
+        const input = document.getElementById('chat-input');
+        const chatBox = document.getElementById('chat-box');
+        const sendBtn = document.getElementById('btn-send-chat');
+        const q = input.value.trim();
+        if (!q) return;
+
+        const timeNow = formatTime();
+
+        // Render user message
+        const userMsg = document.createElement('div');
+        userMsg.className = 'p-3 rounded-2xl bg-blue-600 dark:bg-blue-600 text-white text-sm max-w-[85%] ml-auto chat-bubble-user animate-fade-in-up';
+        userMsg.innerHTML = `
+            <div class="flex justify-between items-center mb-0.5">
+                <span class="font-bold text-blue-100 text-xs">Bạn</span>
+                <span class="text-[10px] text-blue-200 ml-2">${timeNow}</span>
+            </div>
+            <p class="leading-relaxed">${escapeHtml(q)}</p>
+        `;
+        chatBox.appendChild(userMsg);
+        input.value = '';
+
+        sendBtn.disabled = true;
+
+        // Create AI message container with live typing cursor & copy/feedback header
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 text-sm max-w-[85%] chat-bubble-ai animate-fade-in-up';
+        aiMsg.innerHTML = `
+            <div class="flex justify-between items-center pb-1 mb-1 border-b border-slate-200/60 dark:border-slate-600/60">
+                <span class="font-bold text-emerald-700 dark:text-emerald-400 text-xs">🤖 DMX Assistant</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] text-slate-400">${timeNow}</span>
+                    <button type="button" onclick="copyChatText(this)" class="px-2 py-0.5 bg-white dark:bg-slate-600 text-slate-600 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-500 rounded text-[10px] font-bold transition shadow-xs">
+                        📋 Chép
+                    </button>
+                </div>
+            </div>
+            <!-- Bouncing dots loading indicator -->
+            <div class="stream-loader py-1 flex items-center gap-1 text-slate-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce [animation-delay:0.2s]"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce [animation-delay:0.4s]"></span>
+                <span class="text-xs ml-1 text-slate-400">Đang tra cứu kho dữ liệu...</span>
+            </div>
+            <div class="stream-content leading-relaxed hidden"></div><span class="typing-cursor hidden"></span>
+            <div class="stream-citations"></div>
+            <div class="feedback-actions hidden mt-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-600/60 flex justify-between items-center text-[11px]">
+                <div class="stream-meta text-[10px] text-slate-400"></div>
+                <div class="flex items-center gap-1">
+                    <span class="text-slate-400 mr-1 text-[10px]">Hữu ích?</span>
+                    <button type="button" onclick="submitFeedback(this, '${escapeHtml(q).replace(/'/g, "\\'")}', 'up')" class="px-2 py-0.5 bg-white dark:bg-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-slate-600 dark:text-slate-200 hover:text-emerald-600 rounded text-[11px] border border-slate-200 dark:border-slate-600 transition">👍</button>
+                    <button type="button" onclick="submitFeedback(this, '${escapeHtml(q).replace(/'/g, "\\'")}', 'down')" class="px-2 py-0.5 bg-white dark:bg-slate-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-200 hover:text-rose-600 rounded text-[11px] border border-slate-200 dark:border-slate-600 transition">👎</button>
+                </div>
+            </div>
+        `;
+        chatBox.appendChild(aiMsg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        const loaderEl = aiMsg.querySelector('.stream-loader');
+        const contentEl = aiMsg.querySelector('.stream-content');
+        const cursorEl = aiMsg.querySelector('.typing-cursor');
+        const citationsEl = aiMsg.querySelector('.stream-citations');
+        const feedbackEl = aiMsg.querySelector('.feedback-actions');
+        const metaEl = aiMsg.querySelector('.stream-meta');
+
+        try {
+            const formData = new FormData();
+            formData.append('question', q);
+            formData.append('role', 'customer');
+
+            const res = await fetch('/api/chat/stream', { method: 'POST', body: formData });
+            if (!res.ok) throw new Error('Không thể kết nối đến máy chủ RAG Stream');
+
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+            let receivedFirstToken = false;
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n\n');
+                buffer = lines.pop();
+
+                for (const line of lines) {
+                    if (line.startsWith('data: ')) {
+                        try {
+                            const data = JSON.parse(line.slice(6));
+                            if (data.token) {
+                                if (!receivedFirstToken) {
+                                    receivedFirstToken = true;
+                                    if (loaderEl) loaderEl.remove();
+                                    contentEl.classList.remove('hidden');
+                                    cursorEl.classList.remove('hidden');
+                                }
+                                contentEl.innerHTML += data.token;
+                                chatBox.scrollTop = chatBox.scrollHeight;
+                            } else if (data.done) {
+                                if (loaderEl && loaderEl.parentNode) loaderEl.remove();
+                                contentEl.classList.remove('hidden');
+                                if (cursorEl) cursorEl.remove();
+
+                                if (data.citations && data.citations.length > 0) {
+                                    citationsEl.innerHTML = `<div class="mt-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-600/80 text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/40 p-2.5 rounded-xl border border-amber-200 dark:border-amber-900">
+                                        📖 <b>Nguồn kiểm chứng:</b> ${escapeHtml(data.citations[0].document)} (Trang ${data.citations[0].page})
+                                    </div>`;
+                                }
+
+                                metaEl.innerText = `⏱️ ${data.latency_seconds}s • ${data.model_used || 'RAG Hybrid'}`;
+                                feedbackEl.classList.remove('hidden');
+                                chatBox.scrollTop = chatBox.scrollHeight;
+                            }
+                        } catch (e) {
+                            console.error('SSE JSON error', e);
+                        }
+                    }
+                }
+            }
+
+        } catch (err) {
+            if (loaderEl && loaderEl.parentNode) loaderEl.remove();
+            contentEl.classList.remove('hidden');
+            if (cursorEl) cursorEl.remove();
+            contentEl.innerHTML += `<div class="text-xs text-red-500 dark:text-red-400 mt-1 font-semibold">⚠️ Lỗi: ${escapeHtml(err.message)}</div>`;
+        } finally {
+            if (cursorEl && cursorEl.parentNode) cursorEl.remove();
+            sendBtn.disabled = false;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    }
+
+    // Submit Warranty Form
+    async function handleWarrantySubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btn-submit-ticket');
+        const alertBox = document.getElementById('warranty-alert');
+
+        btn.disabled = true;
+        btn.textContent = 'Đang gửi hồ sơ...';
+        alertBox.className = 'hidden';
+
+        try {
+            const formData = new FormData();
+            formData.append('customer_name', document.getElementById('cust-name').value);
+            formData.append('phone', document.getElementById('cust-phone').value);
+            formData.append('device', document.getElementById('cust-device').value);
+            formData.append('description', document.getElementById('cust-desc').value);
+
+            // Gửi kèm file ảnh nếu có
+            const fileInput = document.getElementById('cust-image');
+            if (fileInput && fileInput.files[0]) {
+                formData.append('image', fileInput.files[0]);
+            }
+
+            const res = await fetch('/api/warranty/submit', { method: 'POST', body: formData });
+            const data = await res.json();
+
+            if (!res.ok) throw new Error(data.error || 'Lỗi gửi yêu cầu');
+
+            alertBox.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+            alertBox.innerHTML = `✅ ${escapeHtml(data.message)}<br>Mã tra cứu của bạn: <b>${escapeHtml(data.ticket_id)}</b>`;
+            alertBox.classList.remove('hidden');
+
+            showToast(`Nộp phiếu bảo hành ${data.ticket_id} thành công!`, 'success');
+
+            document.getElementById('cust-device').value = '';
+            document.getElementById('cust-desc').value = '';
+            clearSelectedImage();
+
+            loadMyTickets();
+
+        } catch (err) {
+            alertBox.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-red-50 dark:bg-red-950/50 text-red-800 dark:text-red-300 border border-red-200 dark:border-red-800';
+            alertBox.textContent = '⚠️ ' + err.message;
+            alertBox.classList.remove('hidden');
+            showToast(err.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Nộp Hồ Sơ Bảo Hành Ngay ➔';
+        }
+    }
+
+    // Load customer's own tickets
+    async function loadMyTickets() {
+        const container = document.getElementById('my-tickets-container');
+        try {
+            const res = await fetch('/api/warranty/my-tickets');
+            if (!res.ok) throw new Error('Không thể lấy danh sách');
+            const data = await res.json();
+
+            container.innerHTML = '';
+            if (!data.tickets || data.tickets.length === 0) {
+                container.innerHTML = '<p class="text-slate-400 text-center py-6">Bạn chưa có yêu cầu bảo hành nào.</p>';
+                return;
+            }
+
+            data.tickets.forEach(t => {
+                let badgeClass = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/60 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800';
+                let statusVN = 'Chờ thẩm định';
+                if (t.status === 'Approved') { badgeClass = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'; statusVN = 'Đã duyệt'; }
+                else if (t.status === 'In Progress') { badgeClass = 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800'; statusVN = 'Đang xử lý'; }
+                else if (t.status === 'Rejected') { badgeClass = 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300 border-red-200 dark:border-red-800'; statusVN = 'Từ chối'; }
+
+                const el = document.createElement('div');
+                el.className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/40 hover:bg-white dark:hover:bg-slate-700 transition space-y-1.5 shadow-sm';
+                el.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-blue-700 dark:text-blue-400 font-mono">${escapeHtml(t.id)}</span>
+                        <span class="px-2 py-0.5 rounded-full font-bold text-[10px] border ${badgeClass}">${statusVN}</span>
+                    </div>
+                    <div class="font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(t.device)}</div>
+                    <div class="text-slate-500 dark:text-slate-400 line-clamp-2">Sự cố: ${escapeHtml(t.error_desc)}</div>
+                    ${t.image_url ? `
+                    <div class="pt-1">
+                        <button type="button" onclick="openLightbox('${t.image_url}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[11px] font-bold transition">
+                            <span>📷</span> Xem ảnh sự cố đã đính kèm
+                        </button>
+                    </div>` : ''}
+                    ${t.staff_notes ? `<div class="p-2 bg-blue-50/80 dark:bg-blue-950/50 rounded-lg text-blue-900 dark:text-blue-300 border border-blue-100 dark:border-blue-800 text-[11px]">💬 <b>Ghi chú KTV:</b> ${escapeHtml(t.staff_notes)}</div>` : ''}
+                    <div class="text-[10px] text-slate-400 dark:text-slate-500 text-right">Ngày gửi: ${escapeHtml(t.created_at)}</div>
+                `;
+                container.appendChild(el);
+            });
+        } catch (e) {
+            container.innerHTML = '<p class="text-red-400 text-center py-4">Lỗi tải danh sách ticket</p>';
+        }
+    }
+
+    // Chat History Modal logic
+    async function openChatHistoryModal() {
+        const modal = document.getElementById('chat-history-modal');
+        const container = document.getElementById('chat-history-list');
+        modal.classList.remove('hidden');
+        container.innerHTML = '<p class="text-center py-8 text-slate-400">Đang tải lịch sử câu hỏi...</p>';
+
+        try {
+            const res = await fetch('/api/chat/history');
+            const data = await res.json();
+            if (!res.ok || !data.history || data.history.length === 0) {
+                container.innerHTML = '<p class="text-center py-8 text-slate-400">Bạn chưa có câu hỏi nào trong lịch sử.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            data.history.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 bg-slate-50 dark:bg-slate-700/50 cursor-pointer transition';
+                el.onclick = () => {
+                    document.getElementById('chat-input').value = item.question;
+                    closeChatHistoryModal();
+                    sendChatMessage();
+                };
+                el.innerHTML = `
+                    <div class="flex justify-between items-start text-xs mb-1">
+                        <span class="font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1">❓ ${escapeHtml(item.question)}</span>
+                        <span class="text-[10px] text-slate-400">${escapeHtml(item.created_at || '')}</span>
+                    </div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 italic">${escapeHtml(item.answer_summary || '')}</div>
+                `;
+                container.appendChild(el);
+            });
+        } catch (err) {
+            container.innerHTML = `<p class="text-center py-4 text-rose-500">Lỗi tải lịch sử: ${escapeHtml(err.message)}</p>`;
+        }
+    }
+
+    function closeChatHistoryModal() {
+        document.getElementById('chat-history-modal').classList.add('hidden');
+    }
+
+    // Image Preview & Lightbox Functions
+    function previewSelectedImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        document.getElementById('file-chosen-name').innerText = file.name;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('image-preview-el').src = e.target.result;
+            document.getElementById('image-preview-box').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearSelectedImage() {
+        const fileInput = document.getElementById('cust-image');
+        if (fileInput) fileInput.value = '';
+        document.getElementById('file-chosen-name').innerText = 'Chưa chọn ảnh';
+        document.getElementById('image-preview-box').classList.add('hidden');
+        document.getElementById('image-preview-el').src = '';
+    }
+
+    function openLightbox(src) {
+        document.getElementById('lightbox-img').src = src;
+        document.getElementById('image-lightbox-modal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+        document.getElementById('image-lightbox-modal').classList.add('hidden');
+        document.getElementById('lightbox-img').src = '';
+    }
+
+    // Enter key listener
+    document.getElementById('chat-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatMessage(); }
+    });
+
+    // Auto load on init
+    loadMyTickets();
+</script>
+
+<!-- Chat History Modal -->
+<div id="chat-history-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4" onclick="closeChatHistoryModal()">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-xl w-full mx-auto shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden animate-scale-in" onclick="event.stopPropagation()">
+        <div class="p-4 bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex justify-between items-center">
+            <h3 class="font-extrabold text-sm flex items-center gap-1.5">📜 Lịch Sử Câu Hỏi Của Bạn</h3>
+            <button onclick="closeChatHistoryModal()" class="text-white/80 hover:text-white font-bold text-lg">&times;</button>
+        </div>
+        <div class="p-4">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Nhấp vào một câu hỏi cũ để hỏi lại với mô hình RAG:</p>
+            <div id="chat-history-list" class="space-y-2.5 max-h-[380px] overflow-y-auto custom-scrollbar pr-1"></div>
+        </div>
+        <div class="p-3 bg-slate-50 dark:bg-slate-700/50 border-t border-slate-100 dark:border-slate-700 text-right">
+            <button onclick="closeChatHistoryModal()" class="px-4 py-1.5 bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold hover:bg-slate-300 dark:hover:bg-slate-500 transition">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<!-- Global Image Lightbox Modal -->
+<div id="image-lightbox-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4" onclick="closeLightbox()">
+    <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+        <img id="lightbox-img" src="" alt="Ảnh chi tiết sự cố" class="max-h-[85vh] max-w-full rounded-2xl shadow-2xl border-2 border-white/20 object-contain bg-black/20">
+        <button onclick="closeLightbox()" class="absolute -top-3 -right-3 bg-white text-slate-800 rounded-full w-8 h-8 font-black flex items-center justify-center shadow-lg hover:bg-red-500 hover:text-white transition">
+            &times;
+        </button>
+    </div>
+</div>
+{% endblock %}

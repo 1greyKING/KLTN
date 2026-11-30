@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống RAG Điện Máy Xanh - DSS</title>
+    <meta name="description" content="Hệ thống hỗ trợ ra quyết định RAG cho Điện Máy Xanh - Tra cứu sự cố, bảo hành, và phân tích dữ liệu">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Smooth transitions cho tab switching */
+        .tab-content { transition: opacity 0.2s ease-in-out; }
+        /* Loading spinner animation */
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .loading-pulse { animation: pulse 1.5s ease-in-out infinite; }
+        /* Chat bubble styling */
+        .chat-user { border-left: 3px solid #2563eb; padding-left: 8px; }
+        .chat-bot { border-left: 3px solid #16a34a; padding-left: 8px; }
+        /* Smooth scroll cho chat */
+        .chat-scroll { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-4 shadow-md flex justify-between items-center">
+        <h1 class="text-xl font-bold">⚡ ĐIỆN MÁY XANH - RAG Technical & Warranty Support</h1>
+        <span class="text-xs bg-blue-800 px-3 py-1 rounded-full">UIT Graduation Thesis</span>
+    </header>
+
+    <!-- Navigation Tabs (3 Roles) với ARIA accessibility -->
+    <div class="container mx-auto mt-4 px-4 flex-grow">
+        <div class="flex border-b border-gray-300 bg-white rounded-t-lg" role="tablist" aria-label="Vai trò người dùng">
+            <button onclick="switchTab('customer')" id="tab-customer" role="tab" aria-selected="true" aria-controls="content-customer"
+                class="py-3 px-6 text-blue-600 font-bold border-b-2 border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors">
+                👤 KHÁCH HÀNG (Customer)
+            </button>
+            <button onclick="switchTab('staff')" id="tab-staff" role="tab" aria-selected="false" aria-controls="content-staff"
+                class="py-3 px-6 text-gray-500 font-bold hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors">
+                🛠️ NHÂN VIÊN CSKH / KỸ THUẬT (Staff)
+            </button>
+            <button onclick="switchTab('manager')" id="tab-manager" role="tab" aria-selected="false" aria-controls="content-manager"
+                class="py-3 px-6 text-gray-500 font-bold hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors">
+                📊 QUẢN LÝ (Manager DSS Dashboard)
+            </button>
+        </div>
+
+        <!-- TAB 1: KHÁCH HÀNG -->
+        <div id="content-customer" role="tabpanel" aria-labelledby="tab-customer" class="bg-white p-6 rounded-b-lg shadow-md tab-content">
+            <h2 class="text-lg font-bold mb-4 text-blue-800">Tra cứu sự cố thiết bị & Gửi bảo hành online</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Chat AI tự hỗ trợ -->
+                <div class="border p-4 rounded-lg bg-gray-50">
+                    <h3 class="font-bold mb-2">Trợ lý AI tư vấn khắc phục sự cố:</h3>
+                    <div id="customer-chat-box" class="h-48 overflow-y-auto bg-white p-3 border rounded mb-3 text-sm chat-scroll">
+                        <p class="text-gray-500"><i>AI: Xin chào! Sản phẩm Điện Máy Xanh của bạn đang gặp vấn đề gì? (Ví dụ: "Máy giặt LG báo lỗi UE")</i></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="customer-input" placeholder="Nhập câu hỏi mã lỗi..."
+                            class="border p-2 flex-grow rounded text-sm focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none"
+                            aria-label="Nhập câu hỏi cho AI"
+                            maxlength="500">
+                        <button onclick="sendChat('customer')" id="btn-customer-send"
+                            class="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            Gửi
+                        </button>
+                    </div>
+                </div>
+                <!-- Form gửi bảo hành -->
+                <div class="border p-4 rounded-lg bg-gray-50">
+                    <h3 class="font-bold mb-2">Gửi Yêu cầu Bảo hành / Đổi trả:</h3>
+                    <form id="warranty-form" onsubmit="submitWarranty(event)" class="space-y-3">
+                        <input type="text" id="cust-name" placeholder="Họ và tên Khách hàng" required
+                            class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-green-400 outline-none" minlength="2" maxlength="100">
+                        <input type="tel" id="cust-phone" placeholder="Số điện thoại (VD: 0901234567)" required
+                            pattern="^(0|\+84)[0-9]{8,10}$"
+                            title="Số điện thoại Việt Nam hợp lệ (VD: 0901234567)"
+                            class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-green-400 outline-none">
+                        <input type="text" id="cust-device" placeholder="Tên thiết bị (VD: Máy giặt LG Inverter)" required
+                            class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-green-400 outline-none" maxlength="200">
+                        <textarea id="cust-desc" placeholder="Mô tả sự cố gặp phải..." required
+                            class="w-full border p-2 rounded text-sm h-20 focus:ring-2 focus:ring-green-400 outline-none resize-none" maxlength="1000"></textarea>
+                        <button type="submit" id="btn-warranty-submit"
+                            class="w-full bg-green-600 text-white py-2 rounded font-bold hover:bg-green-700 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            Nộp Yêu Cầu Bảo Hành
+                        </button>
+                    </form>
+                    <div id="warranty-success" class="hidden mt-3 p-3 bg-green-100 border border-green-400 text-green-800 rounded text-sm"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: NHÂN VIÊN CSKH / KỸ THUẬT -->
+        <div id="content-staff" role="tabpanel" aria-labelledby="tab-staff" class="bg-white p-6 rounded-b-lg shadow-md hidden tab-content">
+            <h2 class="text-lg font-bold mb-4 text-blue-800">Trợ lý Tra cứu Kỹ thuật RAG (Trích dẫn Số trang PDF) & Xử lý Ticket</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- RAG Internal Search -->
+                <div class="border p-4 rounded-lg bg-blue-50">
+                    <h3 class="font-bold mb-2 text-blue-900">Tra cứu Sổ tay Kỹ thuật & Chính sách Khấu hao:</h3>
+                    <div id="staff-chat-box" class="h-64 overflow-y-auto bg-white p-3 border rounded mb-3 text-sm chat-scroll">
+                        <p class="text-gray-500"><i>RAG Engine sẵn sàng tra cứu tài liệu...</i></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="staff-input" placeholder="Nhập mã lỗi hoặc quy định bảo hành..."
+                            class="border p-2 flex-grow rounded text-sm focus:ring-2 focus:ring-blue-400 outline-none"
+                            aria-label="Nhập truy vấn tra cứu RAG"
+                            maxlength="500">
+                        <button onclick="sendChat('staff')" id="btn-staff-send"
+                            class="bg-blue-800 text-white px-4 py-2 rounded text-sm hover:bg-blue-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            Tra Cứu RAG
+                        </button>
+                    </div>
+                </div>
+                <!-- Quản lý Ticket Bảo hành -->
+                <div class="border p-4 rounded-lg bg-gray-50">
+                    <h3 class="font-bold mb-2">Danh sách Yêu cầu Bảo hành chờ thẩm định:</h3>
+                    <div id="ticket-list" class="space-y-2 h-72 overflow-y-auto text-sm">
+                        <p class="text-gray-400 text-center py-8">Đang tải danh sách ticket...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: QUẢN LÝ (MANAGER) -->
+        <div id="content-manager" role="tabpanel" aria-labelledby="tab-manager" class="bg-white p-6 rounded-b-lg shadow-md hidden tab-content">
+            <h2 class="text-lg font-bold mb-4 text-blue-800">Dashboard Hỗ trợ Ra quyết định (DSS Analytics)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-blue-100 p-4 rounded-lg text-center">
+                    <p class="text-gray-600 text-xs font-bold">TỔNG TRUY VẤN RAG</p>
+                    <p id="stat-queries" class="text-2xl font-bold text-blue-800">—</p>
+                </div>
+                <div class="bg-green-100 p-4 rounded-lg text-center">
+                    <p class="text-gray-600 text-xs font-bold">THỜI GIAN PHẢN HỒI TB</p>
+                    <p id="stat-latency" class="text-2xl font-bold text-green-800">—</p>
+                </div>
+                <div class="bg-purple-100 p-4 rounded-lg text-center">
+                    <p class="text-gray-600 text-xs font-bold">ĐỘ CHÍNH XÁC (RAGAS SCORE)</p>
+                    <p id="stat-ragas" class="text-2xl font-bold text-purple-800">—</p>
+                </div>
+            </div>
+            <div class="border p-4 rounded-lg bg-white w-full max-w-xl mx-auto">
+                <h3 class="font-bold text-center mb-2 text-sm">Thống kê Tần suất Mã lỗi Thiết bị theo Dòng sản phẩm</h3>
+                <canvas id="errorChart" aria-label="Biểu đồ thống kê mã lỗi thiết bị"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 text-center py-4 mt-8 text-xs">
+        <p>© 2026 Hệ thống RAG DSS - Điện Máy Xanh | UIT Graduation Thesis</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // === Utility: Escape HTML để chống XSS ===
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // === Tab Navigation ===
+        function switchTab(role) {
+            ['customer', 'staff', 'manager'].forEach(r => {
+                const content = document.getElementById(`content-${r}`);
+                const tab = document.getElementById(`tab-${r}`);
+                content.classList.add('hidden');
+                tab.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+                tab.classList.add('text-gray-500');
+                tab.setAttribute('aria-selected', 'false');
+            });
+
+            const activeContent = document.getElementById(`content-${role}`);
+            const activeTab = document.getElementById(`tab-${role}`);
+            activeContent.classList.remove('hidden');
+            activeTab.classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+            activeTab.classList.remove('text-gray-500');
+            activeTab.setAttribute('aria-selected', 'true');
+
+            if (role === 'staff') loadTickets();
+            if (role === 'manager') loadManagerDashboard();
+        }
+
+        // === Chat: Gửi tin nhắn ===
+        async function sendChat(role) {
+            const input = document.getElementById(`${role}-input`);
+            const chatBox = document.getElementById(`${role}-chat-box`);
+            const sendBtn = document.getElementById(`btn-${role}-send`);
+            const q = input.value.trim();
+            if (!q) return;
+
+            // Hiển thị tin nhắn người dùng (ESCAPED để chống XSS)
+            const userMsg = document.createElement('div');
+            userMsg.className = 'mt-2 text-blue-700 chat-user';
+            userMsg.innerHTML = `<b>Bạn:</b> ${escapeHtml(q)}`;
+            chatBox.appendChild(userMsg);
+            input.value = '';
+
+            // Loading state
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Đang xử lý...';
+            const loadingMsg = document.createElement('div');
+            loadingMsg.className = 'mt-2 text-gray-400 loading-pulse';
+            loadingMsg.textContent = '⏳ RAG Engine đang tìm kiếm...';
+            chatBox.appendChild(loadingMsg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const formData = new FormData();
+                formData.append('question', q);
+                formData.append('role', role);
+
+                const res = await fetch('/api/chat', { method: 'POST', body: formData });
+
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || `Lỗi server (${res.status})`);
+                }
+
+                const data = await res.json();
+
+                // Xóa loading
+                chatBox.removeChild(loadingMsg);
+
+                // Citation HTML
+                let citationHTML = '';
+                if (data.citations && data.citations.length > 0) {
+                    citationHTML = `<div class="mt-1 text-xs bg-yellow-100 p-2 rounded border border-yellow-300 text-yellow-800">
+                        📌 <b>Trích dẫn nguồn:</b> ${escapeHtml(data.citations[0].document)} - <b>Trang ${data.citations[0].page}</b>
+                    </div>`;
+                }
+
+                const botMsg = document.createElement('div');
+                botMsg.className = 'mt-2 text-gray-800 bg-gray-100 p-2 rounded chat-bot';
+                botMsg.innerHTML = `<b>RAG Assistant:</b> ${data.answer} ${citationHTML}
+                    <span class="block text-[10px] text-gray-400 mt-1">Độ trễ: ${data.latency_seconds}s</span>`;
+                chatBox.appendChild(botMsg);
+
+            } catch (error) {
+                // Xóa loading
+                if (loadingMsg.parentNode) chatBox.removeChild(loadingMsg);
+
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'mt-2 text-red-600 bg-red-50 p-2 rounded border border-red-200 text-sm';
+                errorMsg.innerHTML = `⚠️ <b>Lỗi:</b> ${escapeHtml(error.message)}. Vui lòng thử lại.`;
+                chatBox.appendChild(errorMsg);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = role === 'staff' ? 'Tra Cứu RAG' : 'Gửi';
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        // === Warranty Form ===
+        async function submitWarranty(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('btn-warranty-submit');
+            const successDiv = document.getElementById('warranty-success');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Đang gửi...';
+            successDiv.classList.add('hidden');
+
+            try {
+                const formData = new FormData();
+                formData.append('customer_name', document.getElementById('cust-name').value);
+                formData.append('phone', document.getElementById('cust-phone').value);
+                formData.append('device', document.getElementById('cust-device').value);
+                formData.append('description', document.getElementById('cust-desc').value);
+
+                const res = await fetch('/api/warranty/submit', { method: 'POST', body: formData });
+
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || `Lỗi server (${res.status})`);
+                }
+
+                const data = await res.json();
+
+                // Hiện thông báo thành công (thay vì alert)
+                successDiv.innerHTML = `✅ ${escapeHtml(data.message)}<br>📋 Mã tra cứu: <b>${escapeHtml(data.ticket_id)}</b>`;
+                successDiv.classList.remove('hidden');
+                document.getElementById('warranty-form').reset();
+
+            } catch (error) {
+                successDiv.className = 'mt-3 p-3 bg-red-100 border border-red-400 text-red-800 rounded text-sm';
+                successDiv.innerHTML = `⚠️ ${escapeHtml(error.message)}`;
+                successDiv.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Nộp Yêu Cầu Bảo Hành';
+            }
+        }
+
+        // === Load Tickets ===
+        async function loadTickets() {
+            const container = document.getElementById('ticket-list');
+            container.innerHTML = '<p class="text-gray-400 text-center py-8 loading-pulse">Đang tải...</p>';
+
+            try {
+                const res = await fetch('/api/warranty/tickets');
+                if (!res.ok) throw new Error(`Lỗi server (${res.status})`);
+                const data = await res.json();
+
+                container.innerHTML = '';
+
+                if (data.tickets.length === 0) {
+                    container.innerHTML = '<p class="text-gray-400 text-center py-8">Chưa có ticket nào.</p>';
+                    return;
+                }
+
+                data.tickets.forEach(t => {
+                    const statusColor = t.status === 'Approved'
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-yellow-100 text-yellow-800';
+
+                    const ticketEl = document.createElement('div');
+                    ticketEl.className = 'border p-2 rounded bg-white shadow-sm flex justify-between items-center hover:shadow-md transition-shadow';
+                    ticketEl.innerHTML = `
+                        <div>
+                            <p class="font-bold text-blue-800">${escapeHtml(t.id)} - ${escapeHtml(t.customer)}</p>
+                            <p class="text-xs text-gray-600">Thiết bị: ${escapeHtml(t.device)} | Sự cố: ${escapeHtml(t.error)}</p>
+                            <p class="text-xs text-gray-400">Ngày: ${escapeHtml(t.date)}</p>
+                        </div>
+                        <span class="text-xs px-2 py-1 rounded ${statusColor} font-bold">${escapeHtml(t.status)}</span>`;
+                    container.appendChild(ticketEl);
+                });
+
+            } catch (error) {
+                container.innerHTML = `<p class="text-red-500 text-center py-8">⚠️ ${escapeHtml(error.message)}</p>`;
+            }
+        }
+
+        // === Manager Dashboard ===
+        let chartInstance = null;
+        async function loadManagerDashboard() {
+            try {
+                const res = await fetch('/api/manager/stats');
+                if (!res.ok) throw new Error(`Lỗi server (${res.status})`);
+                const data = await res.json();
+
+                document.getElementById('stat-queries').innerText = data.total_queries.toLocaleString('vi-VN');
+                document.getElementById('stat-latency').innerText = data.avg_response_time;
+                document.getElementById('stat-ragas').innerText = data.ragas_accuracy;
+
+                const ctx = document.getElementById('errorChart').getContext('2d');
+                if (chartInstance) chartInstance.destroy();
+
+                chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(data.error_distribution),
+                        datasets: [{
+                            label: 'Số lượng sự cố ghi nhận',
+                            data: Object.values(data.error_distribution),
+                            backgroundColor: ['#2563eb', '#16a34a', '#9333ea', '#ea580c'],
+                            borderRadius: 6,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false },
+                        },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { stepSize: 10 } }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                document.getElementById('stat-queries').innerText = 'Lỗi';
+                document.getElementById('stat-latency').innerText = 'Lỗi';
+                document.getElementById('stat-ragas').innerText = 'Lỗi';
+            }
+        }
+
+        // === Phím Enter để gửi chat ===
+        document.getElementById('customer-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat('customer'); }
+        });
+        document.getElementById('staff-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat('staff'); }
+        });
+    </script>
+</body>
+</html>

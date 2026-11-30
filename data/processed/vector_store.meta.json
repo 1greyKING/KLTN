@@ -1,0 +1,281 @@
+[
+  {
+    "text": "# Chính Sách Bảo Hành & Đổi Trả Điện Máy Xanh (Cập nhật 2026)",
+    "source": "Chinh_Sach_Bao_Hanh_DMX_2026.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [],
+    "devices": [
+      "chinh_sach"
+    ],
+    "brands": []
+  },
+  {
+    "text": "## 1. Chính sách 1 đổi 1 trong 30 ngày đầu\nSản phẩm điện tử, điện lạnh mua mới tại Điện Máy Xanh được áp dụng 1 đổi 1 sản phẩm cùng model trong 30 ngày đầu tiên nếu phát sinh lỗi kỹ thuật từ nhà sản xuất (có biên bản xác nhận của kỹ thuật viên hãng).",
+    "source": "Chinh_Sach_Bao_Hanh_DMX_2026.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [],
+    "devices": [
+      "chinh_sach"
+    ],
+    "brands": []
+  },
+  {
+    "text": "## 2. Bảo hành sửa chữa chính hãng\nTừ tháng thứ 2 trở đi (trong thời hạn bảo hành 12-24 tháng tùy hãng), khách hàng được sửa chữa và thay thế linh kiện lỗi miễn phí.",
+    "source": "Chinh_Sach_Bao_Hanh_DMX_2026.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [],
+    "devices": [
+      "chinh_sach"
+    ],
+    "brands": []
+  },
+  {
+    "text": "## 3. Điều kiện từ chối bảo hành (Khấu hao & Lỗi người dùng)\nTừ chối bảo hành miễn phí đối với các trường hợp: (1) Màn hình tivi bị nứt vỡ, cấn móp do ngoại lực va đập; (2) Bo mạch bị vào nước, ẩm ướt, côn trùng xâm nhập; (3) Sản phẩm đã bị tháo mở, sửa chữa bởi bên thứ ba không thuộc ủy quyền của hãng.",
+    "source": "Chinh_Sach_Bao_Hanh_DMX_2026.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [],
+    "devices": [
+      "chinh_sach",
+      "tivi"
+    ],
+    "brands": []
+  },
+  {
+    "text": "# Tài Liệu Chẩn Đoán Mã Lỗi Tivi Sony Bravia & Samsung Smart 4K",
+    "source": "Loi_Ky_thuat_Tivi_Sony_Samsung.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [],
+    "devices": [
+      "tivi"
+    ],
+    "brands": [
+      "samsung",
+      "sony"
+    ]
+  },
+  {
+    "text": "## Tivi Sony Bravia - Lỗi nháy đèn đỏ (Blink Codes)\n- Nháy đèn đỏ 2 lần (2-blink): Lỗi bo nguồn chính (Power Supply Board).\n- Nháy đèn đỏ 4 lần (4-blink): Lỗi mạch điều khiển đèn nền LD Board hoặc thanh LED.\n- Nháy đèn đỏ 6 lần (6-blink): Lỗi hệ thống đèn nền Backlight hoặc bo cao áp. Rút nguồn 10 phút kiểm tra lại; nếu vẫn nháy 6 nhịp cần thay thanh LED/bo cao áp.",
+    "source": "Loi_Ky_thuat_Tivi_Sony_Samsung.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [
+      "2-BLINK",
+      "4-BLINK",
+      "6-BLINK"
+    ],
+    "devices": [
+      "tivi"
+    ],
+    "brands": [
+      "samsung",
+      "sony"
+    ]
+  },
+  {
+    "text": "## Tivi Samsung Smart 4K\n- Lỗi sọc màn hình (SOC-SCREEN) / Mất hình còn tiếng (NO-DISPLAY): Kiểm tra cáp LVDS/T-Con, đo áp VGH/VGL trên panel màn hình.",
+    "source": "Loi_Ky_thuat_Tivi_Sony_Samsung.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [],
+    "devices": [
+      "tivi"
+    ],
+    "brands": [
+      "samsung",
+      "sony"
+    ]
+  },
+  {
+    "text": "# Sổ Tay Kỹ Thuật Điều Hòa Daikin & Tủ Lạnh Inverter",
+    "source": "So_tay_Dieu_hoa_Daikin_Tu_lanh.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [],
+    "devices": [
+      "dieu_hoa",
+      "tu_lanh"
+    ],
+    "brands": [
+      "daikin"
+    ]
+  },
+  {
+    "text": "## Điều hòa Daikin Inverter - Mã lỗi E1, E5, U4\n- Lỗi U4: Lỗi đường truyền tín hiệu giữa dàn nóng và dàn lạnh. Kiểm tra dây tín hiệu F1-F2 xem có bị đứt, chuột cắn hoặc đấu sai cực.\n- Lỗi E1: Lỗi bo mạch điều khiển dàn lạnh.\n- Lỗi E5: Quá tải máy nén Inverter hoặc thiếu gas/nghẹt tiết lưu.",
+    "source": "So_tay_Dieu_hoa_Daikin_Tu_lanh.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [
+      "E1",
+      "E5",
+      "F1",
+      "F2",
+      "U4"
+    ],
+    "devices": [
+      "dieu_hoa"
+    ],
+    "brands": [
+      "daikin"
+    ]
+  },
+  {
+    "text": "## Tủ lạnh Samsung / LG Inverter\n- Lỗi 22E (Samsung) / ER-FF (LG): Lỗi quạt dàn lạnh ngăn đá khiến tủ không làm lạnh được.\n- Lỗi ER-DH (LG): Lỗi hệ thống xả đá (cảm biến nhiệt độ hoặc điện trở xả đá).",
+    "source": "So_tay_Dieu_hoa_Daikin_Tu_lanh.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [
+      "22E",
+      "ER-DH",
+      "ER-FF"
+    ],
+    "devices": [
+      "dieu_hoa",
+      "tu_lanh"
+    ],
+    "brands": [
+      "daikin",
+      "lg",
+      "samsung"
+    ]
+  },
+  {
+    "text": "# Sổ Tay Kỹ Thuật Máy Giặt LG Inverter",
+    "source": "So_tay_Ky_thuat_May_giat_LG.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [],
+    "devices": [
+      "may_giat"
+    ],
+    "brands": [
+      "lg"
+    ]
+  },
+  {
+    "text": "## Mã lỗi UE (Unbalance Error) - Trang 14\nHiện tượng: Máy không vắt được, lồng giặt quay lắc mạnh hoặc dừng lại.\nNguyên nhân: Quần áo bị dồn vón cục về một phía, khối lượng đồ quá ít/quá nhiều hoặc vị trí đặt máy bị nghiêng.\nCách xử lý: (1) Tạm dừng máy, mở nắp tản đều lại quần áo. (2) Đảm bảo lượng đồ khoảng 2/3 lồng giặt. (3) Cân chỉnh lại chân máy.",
+    "source": "So_tay_Ky_thuat_May_giat_LG.md",
+    "page": 14,
+    "index": 0,
+    "error_codes": [
+      "UE"
+    ],
+    "devices": [
+      "may_giat"
+    ],
+    "brands": [
+      "lg"
+    ]
+  },
+  {
+    "text": "## Mã lỗi IE (Inlet Error) - Trang 16\nHiện tượng: Máy giặt không cấp nước vào hoặc nước chảy quá yếu.\nCách xử lý: Kiểm tra van nước tổng, tháo đầu ống cấp nước vệ sinh lưới lọc cặn bẩn. Nếu hỏng van từ cần thay cụm van cấp nước.",
+    "source": "So_tay_Ky_thuat_May_giat_LG.md",
+    "page": 16,
+    "index": 0,
+    "error_codes": [
+      "IE"
+    ],
+    "devices": [
+      "may_giat"
+    ],
+    "brands": [
+      "lg"
+    ]
+  },
+  {
+    "text": "## Mã lỗi OE (Outlet Error) - Trang 18\nHiện tượng: Nước không thoát ra ngoài sau chu trình giặt.\nCách xử lý: Kiểm tra ống xả không bị gập, mở nắp bộ lọc cặn góc dưới bên phải vệ sinh rác/tiền xu.",
+    "source": "So_tay_Ky_thuat_May_giat_LG.md",
+    "page": 18,
+    "index": 0,
+    "error_codes": [
+      "OE"
+    ],
+    "devices": [],
+    "brands": [
+      "lg"
+    ]
+  },
+  {
+    "text": "## Mã lỗi PE (Pressure Sensor Error) - Trang 22\nHiện tượng: Máy báo lỗi PE ngay khi bật nguồn hoặc cấp nước tràn lồng.\nCách xử lý: Kiểm tra ống dẫn hơi từ lồng giặt lên phao áp lực xem có bị chuột cắn hoặc tuột không; đo điện trở phao áp lực (khoảng 21-24 kHz).",
+    "source": "So_tay_Ky_thuat_May_giat_LG.md",
+    "page": 22,
+    "index": 0,
+    "error_codes": [
+      "PE"
+    ],
+    "devices": [
+      "may_giat"
+    ],
+    "brands": [
+      "lg"
+    ]
+  },
+  {
+    "text": "# Sổ Tay Kỹ Thuật Máy Giặt Samsung & Electrolux Inverter",
+    "source": "So_tay_Ky_thuat_May_giat_Samsung_Electrolux.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [],
+    "devices": [
+      "may_giat"
+    ],
+    "brands": [
+      "electrolux",
+      "samsung"
+    ]
+  },
+  {
+    "text": "## Máy giặt Samsung - Mã lỗi 4E / 5E\n- Lỗi 4E: Lỗi đường cấp nước vào máy giặt Samsung. Kiểm tra áp lực nước và lưới lọc van cấp.\n- Lỗi 5E: Lỗi xả nước máy giặt Samsung. Vệ sinh hố bơm xả và kiểm tra cánh quạt bơm.",
+    "source": "So_tay_Ky_thuat_May_giat_Samsung_Electrolux.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [
+      "4E",
+      "5E"
+    ],
+    "devices": [
+      "may_giat"
+    ],
+    "brands": [
+      "electrolux",
+      "samsung"
+    ]
+  },
+  {
+    "text": "## Máy giặt Electrolux - Mã lỗi E1, E2, E4\n- Lỗi E1: Không cấp đủ nước trong thời gian quy định.\n- Lỗi E2: Lỗi thoát nước chậm hoặc tắc bơm xả.\n- Lỗi E4: Lỗi công tắc cửa (Door Lock) chưa đóng chặt hoặc hỏng mạch khóa cửa.",
+    "source": "So_tay_Ky_thuat_May_giat_Samsung_Electrolux.md",
+    "page": 1,
+    "index": 0,
+    "error_codes": [
+      "E1",
+      "E2",
+      "E4"
+    ],
+    "devices": [
+      "may_giat"
+    ],
+    "brands": [
+      "electrolux",
+      "samsung"
+    ]
+  },
+  {
+    "text": "\"Trang 1: Lỗi E15 trên máy rửa bát Bosch xuất hiện khi nước rò rỉ xuống đáy máy kích hoạt \nphao chống tràn. Cách xử lý: Ngắt nguồn điện, khóa van cấp nước, nghiêng máy 45 độ để \nthoát nước đọng dưới khay đáy và kiểm tra gioăng bơm.\"",
+    "source": "So_tay_May_rua_bat_Bosch.pdf.pdf",
+    "page": 1,
+    "index": 0,
+    "error_codes": [
+      "E15"
+    ],
+    "devices": [
+      "may_rua_bat"
+    ],
+    "brands": [
+      "bosch"
+    ]
+  }
+]
